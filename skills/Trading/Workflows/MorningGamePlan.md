@@ -394,10 +394,10 @@ Linked memory: `[[ema9-sma34-cross-research]]` (flow tools), `[[imbalance-papers
 thesis ticker, and every ACTIVE watchlist name — IV30, IV Rank, IV percentile, HV20, IV/HV — from:
 
 ```bash
-~/src/tradekit/.venv/bin/python ~/.claude/Tools/iv_rank.py SPY <active tickers>
+~/.local/share/uv/tools/tradekit-cli/bin/python ~/.claude/Tools/iv_rank.py SPY <active tickers>
 ```
 
-Same CBOE delayed feed as `tradekit gex`; the tool appends today's IV30 to
+Same Massive options snapshot as `tradekit gex` (CBOE has returned 403 since 2026-11-21; `--source cboe` keeps it); the tool appends today's IV30 to
 `Intelligence/iv_history.csv`, which is the only source of the rank. **IVR is `n/a` until ≥20
 sessions of local history exist for a ticker** — print it as `n/a (N sess)` and lean on IV/HV.
 Do not paste a rank from a broker screen without naming the screen and its lookback.

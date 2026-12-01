@@ -12,6 +12,21 @@ a commit that changes any file must bump `VERSION`, add an entry here, and carry
 **Tags:** `vX.Y.Z` on the release commit. **Node stamp:** `~/.claude/LifeOS/LOCAL_RELEASE.json`, written by
 `lifeos_release.py install <component>`.
 
+## [1.4.0] — 2026-12-01
+### Changed
+- `Tools/iv_rank.py` (newly tracked here): IV30 comes from Massive's options snapshot via tradekit's
+  `MassiveREST.option_chain()`, the same source as `tradekit gex`. CBOE has returned 403 since 11-21.
+  HV20 now comes from Massive daily bars, not yfinance. `--source cboe` keeps the old path, and a
+  `CBOEError` prints UNAVAILABLE instead of a traceback. Imports follow tradekit 0.7.0 (`data.cboe`).
+  It needs tradekit >= 0.6.0.
+- `skills/Trading/Workflows/MorningGamePlan.md`: `iv_rank.py` runs under
+  `~/.local/share/uv/tools/tradekit-cli/bin/python`, and the source note names Massive.
+- ADR 0009: options data comes from Massive; tradekit installs from main, never a stale checkout.
+### Node action
+- `uv tool install --force "git+https://github.com/davdunc/tradekit@main"`. If `uv tool list` still
+  shows a `tradekit` v0.3.x tool next to `tradekit-cli`, remove it with `uv tool uninstall tradekit`
+  and reinstall `tradekit-cli`. The uninstall also removes the shared `tradekit` executable.
+
 ## [1.3.0] — 2026-11-12
 ### Cherry-picked from upstream LifeOS 8.761.0 (`fb9aef4`, USMetrics → USStats)
 - `UpdateSubstrateMetrics.ts`: a display-only `scale` divisor for FRED series reported in a smaller unit
