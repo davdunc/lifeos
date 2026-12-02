@@ -152,6 +152,28 @@ watch-only at 07:15 CT because the long was breaking. It then fell 6%. The analy
 stopped one step short: when a directional thesis fails on real evidence, evaluate the other side
 before dropping the name.
 
+### SIM lane — LIVE-ineligible movers stay on the board (operator-approved 2026-12-01)
+
+The R-viability gate, the >$400 price cap and the RulesOfEngagement ban list are **LIVE** filters.
+They used to delete names from the board entirely, so the day's biggest movers (AMD 12-01: a
+09:44 DTO worth ~3.3R) never got a plan and were later traded unplanned in the midday chop.
+
+`sizing_column.py` now returns verdict **`SIM-LANE`** when a name fails LIVE (under 10 shares at
+LIVE R, or on the ban list) but buys **≥10 shares at SIM R**. Board rules:
+
+- SIM-LANE names go in a separate **SIM lane** section of the board, never in ACTIVE/thesis.
+  Same treatment as LIVE names: catalyst, levels, and a pre-written ticket (DTO / HitchHiker /
+  ORB) with trigger, stop, first target, and SIM size.
+- **Banned names show reinstatement progress** from `USER/TRADING/Reinstatement.md`
+  (e.g. `AMD 0/5 · avg winner > avg loser`). Only **planned** SIM-lane tickets count toward
+  the 5 sessions; unplanned SIM trades on a banned name reset the count to 0.
+- **LIVE never trades a SIM-lane name**, even when it triggers perfectly. If the montage is
+  on LIVE, the trade is skipped.
+- Public channels show SIM-lane names as plain tickers, without the ban rationale, per
+  `[[channel-topology]]`.
+- Cap: **at most 3 SIM-lane names** per plan, ranked by premarket RVOL and catalyst, so the
+  lane doesn't become a second watchlist to grind.
+
 ### Watchlist admission — the premarket movement gate
 
 **If a name is not MOVING premarket, it comes OFF the active list.** In-play means
@@ -562,7 +584,7 @@ definition — if absent, write C-size UNDEFINED and derive no risk or share cou
    - Classify: NORMAL (|z| < 2), EXTENDED (2-3), EXTREME (>3)
    - **Setup signal rule:** NORMAL stocks → Fashionably Late long candidates. EXTREME stocks → Offsides short candidates.
    - Filter: must deliver $1 intraday move (check avg daily range)
-   - Filter: account size ($3-50 sweet spot, $50-400 A+ only, >$400 excluded)
+   - Filter: account size ($3-50 sweet spot, $50-400 A+ only, >$400 excluded **from LIVE**; a >$400 In-Play name goes to the **SIM lane** instead of disappearing, see "SIM lane" above)
 
 4. **Grade each ticker** (per PlaybookSetups.md grading criteria + covariance status)
 

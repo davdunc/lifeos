@@ -12,6 +12,24 @@ a commit that changes any file must bump `VERSION`, add an entry here, and carry
 **Tags:** `vX.Y.Z` on the release commit. **Node stamp:** `~/.claude/LifeOS/LOCAL_RELEASE.json`, written by
 `lifeos_release.py install <component>`.
 
+## [1.5.0] — 2026-12-01
+### Added
+- **SIM lane** in stock selection. The LIVE filters (R-viability under 10 shares, the >$400 price
+  cap, and the RulesOfEngagement ban list) no longer delete a mover from the board. A name that
+  fails LIVE but buys at least 10 shares at SIM R goes on a separate SIM lane: at most 3 names,
+  each with a pre-written ticket, never traded LIVE. Banned names show reinstatement progress from
+  the node-private `LifeOS/USER/TRADING/Reinstatement.md`. Only planned SIM-lane trades count,
+  and an unplanned trade on that name resets its count.
+  - `Tools/sizing_column.py`: new `SIM-LANE` / `SIM-LANE (banned LIVE)` verdicts. The ban list
+    is parsed from `skills/Trading/RulesOfEngagement.md` (`### Banned` tables). If that file is
+    missing, the ban set is empty and names are judged on shares alone. `UNTRADEABLE` now means
+    untradeable in both accounts, and SIM-LANE names don't set exit 1.
+  - `skills/Trading/Workflows/MorningGamePlan.md`: new "SIM lane" section after the R-viability
+    gate. The >$400 cap is now LIVE-only.
+- Why: on 2026-12-01 the day's biggest mover (AMD, a 09:44 Down Through Open worth about 3.3R) was
+  removed by the ban list and the price cap before planning. It was then traded unplanned midday.
+- Node action: none required. To use reinstatement progress, create `Reinstatement.md` locally.
+
 ## [1.4.0] — 2026-12-01
 ### Changed
 - `Tools/iv_rank.py` (newly tracked here): IV30 comes from Massive's options snapshot via tradekit's
