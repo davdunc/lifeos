@@ -12,6 +12,29 @@ a commit that changes any file must bump `VERSION`, add an entry here, and carry
 **Tags:** `vX.Y.Z` on the release commit. **Node stamp:** `~/.claude/LifeOS/LOCAL_RELEASE.json`, written by
 `lifeos_release.py install <component>`.
 
+## [1.6.0] — 2026-12-03
+### Changed
+- **`skills/Trading/Workflows/MorningGamePlan.md` reconciled.** daslaptop's local copy and the repo
+  had drifted about 146 lines apart. The merged file keeps both sides:
+  - from daslaptop: ET everywhere (Kestrel D-20), game plan routed to #watchlist not #general,
+    DAS install root `x64-NEW`, the Market Vision HARD RULE (D-18/D-19/D-23/D-24), and Phase 8b
+    Kestrel Levels Pine;
+  - from the repo: the `tradekit cards` note (PR #12), the Slow Day Protocol HARD RULE, the slow-day
+    bullet, the Phase 2 slow-day route, and the Phase 5 `WAIT` entry.
+### Added
+- **SPEC-007 (operator-approved 2026-12-03): the node that posts the morning start beacon is the
+  trading node.** DAS-dependent jobs on other nodes hand off instead of reporting data results.
+  First pieces, newly tracked here:
+  - `Tools/das-eod-export.sh`: when DAS isn't running on this node, it posts a handoff to the
+    trading node rather than "export FAILED".
+  - `Tools/market_vision.py`: an all-legs-empty DAS read is labelled "DAS not connected on this
+    node", not "DAS had no price" (the 12-02 false close-check line).
+  - `Tools/das_eod_export.ps1`: Trade > Reports now tries the menu command id first
+    (`DX.MenuCmd`), then the old fixed-pixel click. Fixes the 12-01 "Reports dialog did not open"
+    failure. The interop compiles; it hasn't been tested against a live DAS yet. Account IDs are
+    redacted (`<SIM_ACCOUNT>`, `<LIVE_ACCOUNT>`), and so is the default trade-review path; nodes set `-Accounts` and `TRADE_REVIEW_PATH`.
+- Node action: none required. Nodes running the EOD export pass their own `-Accounts`.
+
 ## [1.5.0] — 2026-12-01
 ### Added
 - **SIM lane** in stock selection. The LIVE filters (R-viability under 10 shares, the >$400 price

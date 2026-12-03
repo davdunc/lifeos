@@ -70,7 +70,7 @@ session.**
 | 1 | **HEADER** | date · build time · intel-layer source + transcript count · R basis (LIVE/SIM) · daily max · max LIVE tickers · flat-check time |
 | 2 | **MACRO** | **Regime (dimensional) table from `tradekit regime --json`, or UNAVAILABLE with the reason** · GEX snapshot **or the literal word UNAVAILABLE with the reason** · **Volatility sub-table (IV30 / IVR / IV%ile / HV20 / IV/HV) for SPY + ACTIVE names, or UNAVAILABLE with the reason** · **Index sub-table (operator-requested 2026-10-01, see below)** · today's calendar |
 | 3 | **THESIS TRADE** | exactly **ONE** named `TICKER SIDE` · trigger · stop · target in R · one-sentence edge · setup tag. **`WAIT — no premarket thesis` is a valid entry**; do not manufacture one |
-| 4 | **WATCHLIST** | three labelled groups — **ACTIVE**, **DORMANT**, **WATCH-ONLY** — each a table with fixed columns `Ticker \| Bias \| Trigger \| Max sh @1R \| Status \| Kill (CT)`. Admission gated per the rule below |
+| 4 | **WATCHLIST** | three labelled groups — **ACTIVE**, **DORMANT**, **WATCH-ONLY** — each a table with fixed columns `Ticker \| Bias \| Trigger \| Max sh @1R \| Status \| Kill (ET)`. Admission gated per the rule below |
 | 5 | **VALIDITY GATE** | which names pass, which fail, and **why** — named, not implied |
 | 6 | **RULES** | **exactly 3 bullets.** Not two, not five |
 | 7 | **FOOTER** | privacy class + channel manifest (which channels got which version) |
@@ -250,9 +250,9 @@ was ungoverned and reinvented per session.
 
 ## ⛔ HARD RULE: Channel Topology + Notion Protocol
 
-**Notion + Slack #general + Discord = PUBLIC channels. Google Drive Game_Plan folder = PRIVATE channel.** Public-channel content is sanitized per `[[channel-topology]]` + `[[public-share-minimal]]` (strip broker accounts, FL internals, banned-ticker rationale, behavioral contracts verbatim, $ R-values).
+**Game plan routing (Kestrel D-3; operator clarified 2026-11-19): the game plan, including the EM and Hi/Lo lines tables, goes to Slack #watchlist (C0B5U2DHB0U), never #general.** #general (C0HFFCLN8) carries only the daily review card. Notion + Slack #watchlist + Discord = the game plan's sanitized channels; Google Drive Game_Plan folder = PRIVATE. Sanitize per `[[channel-topology]]` + `[[public-share-minimal]]` (strip broker accounts, FL internals, banned-ticker rationale, behavioral contracts verbatim, $ R-values). *(An earlier operator instruction named #general for the EM and Hi/Lo tables; that was a slip, corrected 2026-11-19.)*
 
-Discord carries the **same sanitized payload as Slack #general** — one PUBLIC body is built once and posted to both. Never build a Discord-specific variant from the private Drive version; that is how unsanitized content reaches a server whose membership you do not control.
+Discord carries the **same sanitized payload as Slack #watchlist** — one PUBLIC body is built once and posted to both. Never build a Discord-specific variant from the private Drive version; that is how unsanitized content reaches a server whose membership you do not control.
 
 **Notion structure follows the protocol:** `~/.claude/LifeOS/USER/SKILLCUSTOMIZATIONS/Trading/NOTION_PROTOCOL.md`. Linked memory: `[[notion-gameplan-protocol]]`. Specifically:
 
@@ -267,18 +267,20 @@ Discord carries the **same sanitized payload as Slack #general** — one PUBLIC 
 **The one canonical DAS watchlist path on every node is:**
 
 ```
-C:\Cobra Trading_x64-Beta\GamePlan\GamePlan-Today.txt
+C:\Cobra Trading_x64-NEW\GamePlan\GamePlan-Today.txt
 ```
+
+The install root comes from `DAS_ROOT` in `~/.claude/.env`, which is authoritative. It moved Beta → NEW on 2026-11-13; paths below follow it.
 
 Plus the dated sibling `GamePlan\GamePlan-YYYY-MM-DD.txt`. Nothing else is a game plan file.
 
-**Never write, read, or load `C:\Cobra Trading_x64-Beta\GamePlan-Today.txt` (the install root).**
+**Never write, read, or load `C:\Cobra Trading_x64-NEW\GamePlan-Today.txt` (the install root).**
 The DAS install root holds DLLs and `Config.cfg`; plan files stay out of it. Any root-level
 `GamePlan*.txt` is a **legacy decoy** — it is not maintained, it will be stale, and loading it
 puts an old board in front of the operator that looks current.
 
 **Operator setup:** point Market Viewer at the `GamePlan\` subfolder once. Right-click the
-Market Viewer tab → Load → `C:\Cobra Trading_x64-Beta\GamePlan\GamePlan-Today.txt`. DAS remembers
+Market Viewer tab → Load → `C:\Cobra Trading_x64-NEW\GamePlan\GamePlan-Today.txt`. DAS remembers
 the last directory, so this is a one-time action per node.
 
 **Why this rule exists:** on 2026-08-18 daslaptop's subfolder copy was 18 days stale after a
@@ -302,7 +304,7 @@ python3 ~/falcon/dashboard/das_market_viewer.py <tickers> --file-only
 `--file-only` skips the CMD API probe — use it whenever DAS is not up.
 
 **⛔ Never hardcode the CMD API port.** Read `DAS_PORT` from `~/.claude/.env` (this node: **3192**,
-also at `C:\Cobra Trading_x64-Beta\Config.cfg` → `CMDAPI:PORT`). On 2026-08-28 this workflow's own
+also at `C:\Cobra Trading_x64-NEW\Config.cfg` → `CMDAPI:PORT`). On 2026-08-28 this workflow's own
 prose said `9910`; probing that port returned a refusal, which was published as "DAS is DOWN"
 while DAS was serving quotes on 3192. The whole plan was then built on 15-min-lagged Polygon
 data and broadcast to five channels. Verify with:
@@ -322,7 +324,7 @@ Use one of:
 
 Post twice per MorningGamePlan run:
 1. **Start beacon** (before OBSERVE/synthesis): `:satellite: [MACHINE] MorningGamePlan START · ISO_TS`
-2. **Publish notification** (after Phase 7-8 publish completes): include Notion main page ID, Drive file ID, Slack #general message ts, and any sub-DB entry count
+2. **Publish notification** (after Phase 7-8 publish completes): include Notion main page ID, Drive file ID, Slack #watchlist message ts, and any sub-DB entry count
 
 Linked memory: `[[falcon-cluster-agent-sync]]`, `[[channel-topology]]`.
 
@@ -443,10 +445,10 @@ clause inside the Trigger cell.
 
 **Every thesis trade and watchlist entry MUST specify a "Trigger Kill Time" — an explicit clock time after which the setup is dead for the session, regardless of price action.**
 
-Format on the gameplan: `Trigger: <condition> | Kill: HH:MM CT`
+Format on the gameplan: `Trigger: <condition> | Kill: HH:MM ET`
 
 Defaults (override per setup):
-- **Thesis trades:** Kill = open + 30 min (e.g., 9:00 CT for a standard 8:30 CT open, 10:00 CT for NFP days where open delays)
+- **Thesis trades:** Kill = open + 30 min (e.g., 10:00 ET for a standard 09:30 ET open, 11:00 ET for NFP days where open delays)
 - **ORB / first-15-min-range-break setups:** Kill = open + 45 min (the range needs time to form, then break)
 - **Day-2 continuation / Day-3 continuation:** Kill = open + 60 min (require trend confirmation, not first-bar entry)
 - **Bounce-Fade / Failed-Breakdown-Reclaim:** Kill = open + 90 min (require failure of the prior move first)
@@ -457,7 +459,14 @@ If the trigger has not fired by Kill Time, **the thesis is dead for the day.** N
 
 **Anti-pattern this prevents:** Operator stares at the published thesis ticker for 90 min waiting for the "perfect" entry; chop feels like a knife; substitute setups (often banned-LIVE names with intraday momentum) start looking like the only available trade; operator clicks substitutes. The Kill Time converts open-ended wait into a defined go/no-go window.
 
-**How to apply during synthesis:** Add `Kill: HH:MM CT` to every Thesis Trade block and every Watchlist row's Trigger column. Use defaults above unless the setup has a specific reason to extend (e.g., earnings-reaction trades may need to wait for the first analyst note that drives direction).
+**How to apply during synthesis:** Add `Kill: HH:MM ET` to every Thesis Trade block and every Watchlist row's Trigger column. Use defaults above unless the setup has a specific reason to extend (e.g., earnings-reaction trades may need to wait for the first analyst note that drives direction).
+
+## ⛔ HARD RULE: ET Everywhere (Kestrel D-20, operator 2026-11-18)
+
+Every time the operator reads is **ET**: the plan, kill times, the calendar, Event Book, box
+checks, Discord and Notion posts, `tm` tickets. CT never appears in a published plan. The host
+clock is CT, so convert at the edge (cron, timers) and nowhere else. Older notes in this file
+that cite CT are history, not instructions.
 
 ## ⛔ HARD RULE: Slow Day Protocol
 
@@ -488,7 +497,37 @@ definition — if absent, write C-size UNDEFINED and derive no risk or share cou
 
 ## Steps
 
-### Phase 1: Market Context (6:00-6:20 CT)
+## ⛔ HARD RULE: Market Vision Leads the Macro Block (Kestrel D-18, operator 2026-11-17)
+
+Every session gets a bird's-eye read of the whole tape before any single-name idea. The source is SMB, "How to Nail The Market Environment Nearly Every Day": the trader buying a Microsoft breakout while 80% of the Nasdaq is red and staples lead.
+
+```bash
+python3 ~/.claude/Tools/market_vision.py          # premarket: tone vs prior close
+python3 ~/.claude/Tools/market_vision.py --session # after 09:30 ET: tone vs open
+```
+
+- **Placement:** the verdict line goes **first in MACRO**, above the regime. The ETF filter table goes under it.
+- **Re-reads:** take the read again at **09:45 ET** (post-ORB), at every `gameplan.update`, and at **15:30 ET**. Each one is **appended**, never rewritten. Every run logs to `Vision/vision-log.jsonl`.
+- **Four-box environment (D-19, 2026-11-18):** session reads also print the SPY/QQQ box: **HSLW** trend up, **LSHW** trend down, **LSLW** chop, **HSHW** two-way. Systemd timers take the checks at **09:45 / 12:00 / 15:45 ET** (`market_vision.py --session --check open|midday|close`). Each `gameplan.update` quotes the latest box and asks "is it still true?".
+  - In **LSLW**, no breakout/breakdown/ORB triggers. Edge plays only, or stand aside.
+  - A trend box blocks the counter-trend continuation.
+  - **Never re-thesis in premarket on a feeling.** The box doesn't exist until 09:45 ET. Until then, a MIXED verdict keeps both sides of the thesis armed (the 11-17 lesson).
+- **Gate (I-28):**
+  - **TREND-DOWN:** no breakout or ORB longs ("no paying through highs").
+  - **TREND-UP:** no breakdown or ORB shorts.
+  - **MIXED:** fired triggers only, smallest size. "Don't make up a trade."
+- **Vision vs thesis:** if the premarket Vision leans against the thesis side, say so in the THESIS block in one line.
+- **Context lines (context only, never a gate):** every Vision read also prints two lines. Both go into MACRO directly under the verdict, every read, premarket and session.
+  - **200-day (D-23):** SPY / QQQ / SMH vs their 200-day average (price, % away, above / at / below, slope). It says where the overhead supply sits.
+  - **Ratio grid (D-24):** Trade Brigade's risk-on ÷ defensive set, XLK/SHY · XLK/XLU · XLY/XLP · SMH/XLV. Each pair shows its change vs the prior close, % vs its 20-day average, the 20-day slope and higher low / lower low, plus "N/4 above 20-day". Live prices come from DAS (last, else bid/ask midpoint). A leg that falls back to Massive is ~15 min delayed and the read flags it; treat that pair as stale.
+  - **How to read the grid:** a gap that lifts the ratios while their 20-day averages are still **falling with lower lows** is a **counter-trend bounce**. Fade the lower highs into resistance and don't chase breakouts. A **higher low plus a rising 20-day slope** on 3 or more of the 4 ratios is the tone change. Say which one it is in one line under the verdict.
+  - **Grid vs thesis:** a long thesis while 0–1 of 4 ratios are above their 20-day average gets a "counter-trend tape: take profits into resistance" line in the THESIS block.
+  - Each `gameplan.update` quotes the latest grid count next to the box.
+- **What we can and can't measure:** NYSE TICK, ADD and VOLD are not available (DAS returns no quote, and our Massive tier has no indices). Breadth is computed from the full Massive stocks snapshot. The TICK stand-in is a **labelled minute-breadth proxy**.
+
+## Steps
+
+### Phase 1: Market Context (07:00-07:20 ET)
 
 1. **Check futures/ETFs:**
    - `MarketData.ts quote SPY QQQ IWM /CL GLD`
@@ -536,7 +575,7 @@ definition — if absent, write C-size UNDEFINED and derive no risk or share cou
 
 4. **Market regime comes from tradekit, per dimension. Never hand-label it** (operator rule 2026-10-06; tradekit ADR 0002):
    ```bash
-   tradekit regime --json --event "fed:Williams 08:05 CT" --event "corp:MRVL investor day 08:00 CT"   # events from step 2
+   tradekit regime --json --event "fed:Williams 09:05 ET" --event "corp:MRVL investor day 09:00 ET"   # events from step 2
    ```
    - **Lead with `glance`; it must read at a glance** (operator, 2026-10-06). The Regime section opens with
      `glance.headline` as a heading (e.g. "🔁 RANGE DAY — fade the edges, trade catalysts"), then the `chips` on
@@ -559,7 +598,7 @@ definition — if absent, write C-size UNDEFINED and derive no risk or share cou
    - Query intelligence for the dimensions that bind today (e.g. `Intelligence/MarketRegimes/` notes on
      range days or narrow participation) for how to trade them.
 
-### Phase 2: Scanning & Watchlist (6:15-6:45 CT)
+### Phase 2: Scanning & Watchlist (07:15-07:45 ET)
 
 1. **Run Finviz screener:**
    - Pre-market gappers > 3% with volume > 500K
@@ -592,7 +631,7 @@ definition — if absent, write C-size UNDEFINED and derive no risk or share cou
    - **Fresh News:** New catalysts today (earnings, filings, breaking news)
    - **Second Day Plays / Technical Setups:** Day 2 continuations, HTF setups, range breaks
 
-### Phase 3: Query Intelligence Base (6:45-7:00 CT)
+### Phase 3: Query Intelligence Base (07:45-08:00 ET)
 
 For each ticker on the watchlist:
 
@@ -607,7 +646,7 @@ For each ticker on the watchlist:
    - Based on recent review patterns (e.g., "exiting winners too early")
    - Pull from `Intelligence/Psychology/`
 
-### Phase 4: Build the Game Plan (7:00-7:15 CT)
+### Phase 4: Build the Game Plan (08:00-08:15 ET)
 
 1. **Create Notion entry** in David Duncan Daily Game Plan database:
    - Date, Monthly Goal, Weekly Goal
@@ -627,7 +666,7 @@ For each ticker on the watchlist:
    - Profit targets (R:R ratio)
    - Intelligence note (what analysts/intel says about this setup)
 
-### Phase 5: Identify the Thesis Trade (7:15-7:30 CT)
+### Phase 5: Identify the Thesis Trade (08:15-08:30 ET)
 
 > "Trade the thesis, not the ticker that's moving the most on your screen."
 
@@ -682,9 +721,9 @@ RULES REMINDER:
 [top 3 rules from RulesOfEngagement.md based on recent patterns]
 ```
 
-### Phase 7: Post to #general — Discipline Workshop Format
+### Phase 7: Post to #watchlist — Discipline Workshop Format
 
-Post the trading plan to Slack channel **#general** (ID: `C0B5U2DHB0U`) using the discipline workshop format below. This is a focused, accountability-first summary — not the full game plan dump.
+Post the trading plan to Slack channel **#watchlist** (ID: `C0B5U2DHB0U`, private; NOT #general — that is for the daily review) using the discipline workshop format below. This is a focused, accountability-first summary — not the full game plan dump.
 
 ```
 *GAME PLAN — [Date]* | Regime: [regime]
@@ -718,7 +757,7 @@ Post the trading plan to Slack channel **#general** (ID: `C0B5U2DHB0U`) using th
 
 ### Phase 7b: Post to Discord (auto, parallel with Phase 7)
 
-Posts the **same sanitized body built for Slack #general** — build the PUBLIC payload once, send it
+Posts the **same sanitized body built for Slack #watchlist** — build the PUBLIC payload once, send it
 to both. Discord is a PUBLIC channel per the topology rule above.
 
 ```bash
@@ -742,6 +781,25 @@ Verify with `--dry-run` first whenever the plan format changes.
 **Failure handling:** a non-zero exit reports which chunks failed. Log it and continue — Discord
 never blocks Slack, Notion, Drive, or Phase 8.
 
+### Phase 8b: Kestrel Levels — TradingView Pine + daily metrics files (auto; operator 2026-12-01)
+
+Once the EM and Hi/Lo table and the thesis levels are final, regenerate the private TradingView indicator **"Kestrel Levels"** (`USER;ee2703c358a04852b1bd7b852c0c8652`) and update it in place with `mcp-tv-update-pine-script`. Earlier versions are kept, so never create a new script.
+
+1. **Inputs, per board ticker:**
+   - EM_W HI/LO (Fri ATM straddle from Massive, prior close ± EM)
+   - PRIOR HI/LO (Massive)
+   - PM HI/LO (DAS)
+   - Thesis trigger, targets, and invalidation
+   - Context lines (GEX flip, pivots)
+   - A one-line status note
+   - **No accounts, share sizes, or $ values.**
+2. **Write to the daily metrics folder** (the operator chose it 2026-12-01): `$TRADE_REVIEW_PATH/YYYY/MM/YYYY-MM-DD/`
+   - `YYYY-MM-DD_kestrel-levels.pine`: the exact source pushed to TradingView
+   - `YYYY-MM-DD_kestrel-levels.csv`: `symbol,level,price`
+3. **Push:** call `mcp-tv-update-pine-script` with the file's contents. Record the returned version in the plan's §7 channel table. If it fails to compile, the save is refused; fix the code and retry. Never leave a stale session date in the script.
+4. **Template:** the 2026-12-01 file (v3.0) is the reference layout. It uses the helpers `lvl`/`hilo`/`emw`, selects lines by `syminfo.ticker`, and fills the header table with SESSION and PLAN.
+5. Mid-session plan changes (a level added or a thesis killed) → regenerate both files and push again.
+
 ### Phase 8: DAS Market Viewer (auto)
 
 After presenting the game plan, automatically populate DAS Trader Market Viewer:
@@ -754,7 +812,7 @@ After presenting the game plan, automatically populate DAS Trader Market Viewer:
    ```bash
    python3 ~/falcon/dashboard/das_market_viewer.py TICKER1 TICKER2 TICKER3 ...
    ```
-   - Always writes `C:\Cobra Trading_x64-Beta\GamePlan\GamePlan-Today.txt` (1-right-click load fallback), creating the folder if absent
+   - Always writes `C:\Cobra Trading_x64-NEW\GamePlan\GamePlan-Today.txt` (1-right-click load fallback), creating the folder if absent
    - The `GamePlan\` subfolder is the **only** sanctioned path — see HARD RULE: DAS Market Viewer Path. Never write the install root
    - Pass `--file-only` when DAS is not listening on `$DAS_HOST:$DAS_PORT`; the file write does not need DAS running
    - If DAS is running: probes CMD API SCRIPT commands to auto-populate Market Viewer
@@ -763,7 +821,7 @@ After presenting the game plan, automatically populate DAS Trader Market Viewer:
 3. **Output to user:**
    ```
    ══ DAS MARKET VIEWER ══════════════════════
-   Tickers written → C:\Cobra Trading_x64-Beta\GamePlan\GamePlan-Today.txt
+   Tickers written → C:\Cobra Trading_x64-NEW\GamePlan\GamePlan-Today.txt
    [If DAS running]: Auto-load attempted via CMD API — check Market Viewer
    [If DAS not open]: Right-click Market Viewer tab → Load → GamePlan-Today.txt
    ═══════════════════════════════════════════
