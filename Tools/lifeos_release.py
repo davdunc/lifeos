@@ -67,6 +67,15 @@ COMPONENTS = {
                  "command": "${LIFEOS_DIR}/hooks/SystemFileGuard.hook.ts"},
         "requires": ["LifeOS/USER/SECURITY/DENY_LIST.txt"],
     },
+    "open-source-management": {
+        "files": [
+            "skills/open-source-management/SKILL.md",
+            "skills/open-source-management/Workflows/Digest.md",
+            "skills/open-source-management/Tools/osm_digest.py",
+            "skills/open-source-management/Tools/osm_digest_test.py",
+        ],
+        "executable": ["skills/open-source-management/Tools/osm_digest.py"],
+    },
 }
 
 
