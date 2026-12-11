@@ -12,6 +12,24 @@ a commit that changes any file must bump `VERSION`, add an entry here, and carry
 **Tags:** `vX.Y.Z` on the release commit. **Node stamp:** `~/.claude/LifeOS/LOCAL_RELEASE.json`, written by
 `lifeos_release.py install <component>`.
 
+## [1.7.0] — 2026-12-10
+### Added
+- **`skills/open-source-management`: the `/open-source-management` skill the LifeOS spinner tip
+  promised.** A read-only digest of the GitHub work you own. It finds owners from the
+  authenticated `gh` user and their orgs, and reports:
+  - your PRs with failing checks or changes requested;
+  - reviews requested from you;
+  - new issues and PRs from others;
+  - failing default-branch CI on repos pushed within 30 days;
+  - your PRs waiting on others;
+  - new upstream releases (GitHub releases and PyPI).
+
+  Watch lists live in the private
+  `~/.claude/LifeOS/USER/SKILLCUSTOMIZATIONS/open-source-management/config.json`, so the skill holds
+  no personal data. Orgs that block the token appear under "Notes" rather than silently dropping out.
+  Install it with `Tools/lifeos_release.py install open-source-management`. Tests:
+  `skills/open-source-management/Tools/osm_digest_test.py`.
+
 ## [1.6.0] — 2026-12-03
 ### Changed
 - **`skills/Trading/Workflows/MorningGamePlan.md` reconciled.** daslaptop's local copy and the repo
